@@ -10,3 +10,11 @@ class Settings:
 
         # Ship settings
         self.ship_speed = 5
+
+        # Laser settings
+        self.laser_image = 'Assets/images/laserBlast.png'
+        self.laser_sound = 'Assets/sound/laser.mp3'
+        self.bullet_speed = 7
+        self.bullet_width = 20
+        self.bullet_height = 50
+        self.bullets_allowed = 5
