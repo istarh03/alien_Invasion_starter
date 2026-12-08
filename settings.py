@@ -14,6 +14,7 @@ class Settings:
         # Laser settings
         self.laser_image = 'Assets/images/laserBlast.png'
         self.laser_sound = 'Assets/sound/laser.mp3'
+        self.impact_sound = 'Assets/sound/impactSound.mp3'
         self.bullet_speed = 7
         self.bullet_width = 20
         self.bullet_height = 50
