@@ -1,6 +1,8 @@
 import sys
 import pygame
 from settings import Settings
+from game_stats import GameStats
+from button import Button
 from ship import Ship
 from bullet import Bullet
 from alien import Alien
@@ -28,22 +30,38 @@ class AlienInvasion:
 
         self.clock = pygame.time.Clock()
         self.running = True
-        self.game_active = True
-        self.ships_left = self.settings.ship_limit
+        self.stats = GameStats(self)
         self.ship = Ship(self)
         self.bullets = pygame.sprite.Group()
         self.aliens = pygame.sprite.Group()
         self._create_fleet()
 
+        # Make the Play button.
+        self.play_button = Button(self, "Play")
+
     def run_game(self):
         while self.running:
             self._check_events()
-            if self.game_active:
+            if self.stats.game_active:
                 self.ship.update()
                 self._update_bullets()
                 self._update_aliens()
             self._update_screen()
             self.clock.tick(self.settings.FPS)
+
+    def _start_game(self):
+        """Start a fresh game."""
+        self.stats.reset_stats()
+        self.stats.game_active = True
+
+        self.bullets.empty()
+        self.aliens.empty()
+        self._create_fleet()
+        self.ship.center_ship()
+        self.settings.fleet_direction = 1
+
+        # Hide the mouse cursor while playing.
+        pygame.mouse.set_visible(False)
 
     def _create_fleet(self):
         """Create a fleet of aliens in rows."""
@@ -102,8 +120,9 @@ class AlienInvasion:
 
     def _ship_hit(self):
         """Respond to the ship being hit by an alien."""
-        if self.ships_left > 0:
-            self.ships_left -= 1
+        self.stats.ships_left -= 1
+
+        if self.stats.ships_left > 0:
             self.bullets.empty()
             self.aliens.empty()
             self._create_fleet()
@@ -111,7 +130,8 @@ class AlienInvasion:
             self.settings.fleet_direction = 1
             pygame.time.wait(500)
         else:
-            self.game_active = False
+            self.stats.game_active = False
+            pygame.mouse.set_visible(True)
 
     def _update_bullets(self):
         self.bullets.update()
@@ -139,6 +159,11 @@ class AlienInvasion:
             bullet.draw()
         for alien in self.aliens.sprites():
             alien.draw()
+
+        # Draw the Play button if the game is inactive.
+        if not self.stats.game_active:
+            self.play_button.draw_button()
+
         pygame.display.flip()
 
     def _check_events(self):
@@ -151,6 +176,15 @@ class AlienInvasion:
                 self._check_keydown_events(event)
             elif event.type == pygame.KEYUP:
                 self._check_keyup_events(event)
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                mouse_pos = pygame.mouse.get_pos()
+                self._check_play_button(mouse_pos)
+
+    def _check_play_button(self, mouse_pos):
+        """Start a new game when the player clicks Play."""
+        if (self.play_button.rect.collidepoint(mouse_pos)
+                and not self.stats.game_active):
+            self._start_game()
 
     def _check_keydown_events(self, event):
         if event.key == pygame.K_RIGHT:
@@ -172,7 +206,8 @@ class AlienInvasion:
 
     def _fire_bullet(self):
         """Create a new laser and play the sound."""
-        if self.game_active and len(self.bullets) < self.settings.bullets_allowed:
+        if (self.stats.game_active
+                and len(self.bullets) < self.settings.bullets_allowed):
             new_bullet = Bullet(self)
             self.bullets.add(new_bullet)
             self.laser_sound.play()
