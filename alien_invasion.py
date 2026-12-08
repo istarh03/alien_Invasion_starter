@@ -28,6 +28,8 @@ class AlienInvasion:
 
         self.clock = pygame.time.Clock()
         self.running = True
+        self.game_active = True
+        self.ships_left = self.settings.ship_limit
         self.ship = Ship(self)
         self.bullets = pygame.sprite.Group()
         self.aliens = pygame.sprite.Group()
@@ -36,9 +38,10 @@ class AlienInvasion:
     def run_game(self):
         while self.running:
             self._check_events()
-            self.ship.update()
-            self._update_bullets()
-            self._update_aliens()
+            if self.game_active:
+                self.ship.update()
+                self._update_bullets()
+                self._update_aliens()
             self._update_screen()
             self.clock.tick(self.settings.FPS)
 
@@ -48,7 +51,7 @@ class AlienInvasion:
         alien_width, alien_height = alien.rect.size
 
         current_x, current_y = alien_width, alien_height
-        while current_y < (self.settings.screen_height - 3 * alien_height):
+        while current_y < (self.settings.screen_height - 5 * alien_height):
             while current_x < (self.settings.screen_width - 2 * alien_width):
                 self._create_alien(current_x, current_y)
                 current_x += 2 * alien_width
@@ -70,6 +73,13 @@ class AlienInvasion:
         self._check_fleet_edges()
         self.aliens.update()
 
+        # Look for aliens hitting the ship.
+        if pygame.sprite.spritecollideany(self.ship, self.aliens):
+            self._ship_hit()
+
+        # Look for aliens reaching the bottom of the screen.
+        self._check_aliens_bottom()
+
     def _check_fleet_edges(self):
         """Respond if any alien has reached an edge."""
         for alien in self.aliens.sprites():
@@ -82,6 +92,26 @@ class AlienInvasion:
         for alien in self.aliens.sprites():
             alien.rect.y += self.settings.fleet_drop_speed
         self.settings.fleet_direction *= -1
+
+    def _check_aliens_bottom(self):
+        """Treat an alien reaching the bottom like the ship being hit."""
+        for alien in self.aliens.sprites():
+            if alien.rect.bottom >= self.settings.screen_height:
+                self._ship_hit()
+                break
+
+    def _ship_hit(self):
+        """Respond to the ship being hit by an alien."""
+        if self.ships_left > 0:
+            self.ships_left -= 1
+            self.bullets.empty()
+            self.aliens.empty()
+            self._create_fleet()
+            self.ship.center_ship()
+            self.settings.fleet_direction = 1
+            pygame.time.wait(500)
+        else:
+            self.game_active = False
 
     def _update_bullets(self):
         self.bullets.update()
@@ -142,7 +172,7 @@ class AlienInvasion:
 
     def _fire_bullet(self):
         """Create a new laser and play the sound."""
-        if len(self.bullets) < self.settings.bullets_allowed:
+        if self.game_active and len(self.bullets) < self.settings.bullets_allowed:
             new_bullet = Bullet(self)
             self.bullets.add(new_bullet)
             self.laser_sound.play()

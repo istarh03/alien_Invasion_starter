@@ -25,6 +25,11 @@ class Ship:
             self.x -= self.settings.ship_speed
         self.rect.x = self.x
 
+    def center_ship(self):
+        """Put the ship back at the bottom center of the screen."""
+        self.rect.midbottom = self.screen_rect.midbottom
+        self.x = float(self.rect.x)
+
     def draw(self):
         """Draw the ship at its current location."""
         self.screen.blit(self.image, self.rect)
