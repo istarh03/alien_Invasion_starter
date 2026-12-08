@@ -3,6 +3,7 @@ import pygame
 from settings import Settings
 from ship import Ship
 from bullet import Bullet
+from alien import Alien
 
 
 class AlienInvasion:
@@ -27,6 +28,8 @@ class AlienInvasion:
         self.running = True
         self.ship = Ship(self)
         self.bullets = pygame.sprite.Group()
+        self.aliens = pygame.sprite.Group()
+        self._create_alien()
 
     def run_game(self):
         while self.running:
@@ -35,6 +38,11 @@ class AlienInvasion:
             self._update_bullets()
             self._update_screen()
             self.clock.tick(self.settings.FPS)
+
+    def _create_alien(self):
+        """Create one alien and add it to the group."""
+        alien = Alien(self)
+        self.aliens.add(alien)
 
     def _update_bullets(self):
         self.bullets.update()
@@ -47,6 +55,8 @@ class AlienInvasion:
         self.ship.draw()
         for bullet in self.bullets.sprites():
             bullet.draw()
+        for alien in self.aliens.sprites():
+            alien.draw()
         pygame.display.flip()
 
     def _check_events(self):

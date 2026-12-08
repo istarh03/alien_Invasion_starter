@@ -18,3 +18,12 @@ class Settings:
         self.bullet_width = 20
         self.bullet_height = 50
         self.bullets_allowed = 5
+
+        # Alien settings
+        self.alien_image = 'Assets/images/enemy_4.png'
+        self.alien_width = 60
+        self.alien_height = 60
+        self.alien_speed = 2
+        self.fleet_drop_speed = 10
+        # 1 means moving right, -1 means moving left
+        self.fleet_direction = 1
