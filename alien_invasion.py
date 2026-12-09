@@ -24,7 +24,9 @@ class AlienInvasion:
             self.bg, (self.settings.screen_width, self.settings.screen_height))
 
         self.laser_sound = pygame.mixer.Sound(self.settings.laser_sound)
-        self.laser_sound.set_volume(0.5)
+        self.laser_sound.set_volume(0.5) 
+        
+        self.play_button = Button(self, "Play")
         self.impact_sound = pygame.mixer.Sound(self.settings.impact_sound)
         self.impact_sound.set_volume(0.5)
 
@@ -165,7 +167,13 @@ class AlienInvasion:
             self.play_button.draw_button()
 
         pygame.display.flip()
+    
+    def _check_play_button(self, mouse_pos):
+        """Start a new game when the player clicks Play."""
+        if self.play_button.rect.collidepoint(mouse_pos):
+            self.stats.game_active = True
 
+      
     def _check_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
