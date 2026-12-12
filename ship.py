@@ -1,4 +1,5 @@
 import pygame
+from pathlib import Path
 
 
 class Ship:
@@ -9,7 +10,8 @@ class Ship:
         self.settings = ai_game.settings
         self.screen_rect = ai_game.screen.get_rect()
 
-        self.image = pygame.image.load('Assets/images/ship.png')
+        self.image = pygame.image.load(Path(__file__).parent / "Assets" / "images" / "cat_ship.png").convert_alpha()
+        self.image = pygame.transform.scale(self.image, (80, 87))
         self.rect = self.image.get_rect()
         self.rect.midbottom = self.screen_rect.midbottom
         self.x = float(self.rect.x)
