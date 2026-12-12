@@ -1,6 +1,10 @@
+from pathlib import Path
+
+ASSETS = Path(__file__).parent / "Assets"
+
+
 class Settings:
     """A class to store all settings for Alien Invasion."""
-
     def __init__(self):
         # Screen settings
         self.screen_width = 1000
