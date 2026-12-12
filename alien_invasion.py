@@ -36,10 +36,11 @@ class AlienInvasion:
         self.ship = Ship(self)
         self.bullets = pygame.sprite.Group()
         self.aliens = pygame.sprite.Group()
-        self._create_fleet()
+        # self._create_fleet()
 
         # Make the Play button.
         self.play_button = Button(self, "Play")
+        self.stats.game_active = True
 
     def run_game(self):
         while self.running:
@@ -47,7 +48,7 @@ class AlienInvasion:
             if self.stats.game_active:
                 self.ship.update()
                 self._update_bullets()
-                self._update_aliens()
+                # self._update_aliens()  # M2: re-enable
             self._update_screen()
             self.clock.tick(self.settings.FPS)
 
@@ -150,9 +151,9 @@ class AlienInvasion:
             self.impact_sound.play()
 
         # If the whole fleet is destroyed, start a new one.
-        if not self.aliens:
-            self.bullets.empty()
-            self._create_fleet()
+       # if not self.aliens:
+#     self.bullets.empty()
+#     self._create_fleet()
 
     def _update_screen(self):
         self.screen.blit(self.bg, (0, 0))
