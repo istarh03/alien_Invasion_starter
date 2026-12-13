@@ -1,3 +1,12 @@
+"""
+Program Name: Space Cat vs. Space Mice
+Author: Istar Hagi
+Purpose: Defines the Ship class, which loads the cat ship image and manages
+    its position, movement, and drawing.
+Starter Code Links: https://github.com/istarh03/alien_Invasion_starter
+Date Updated: December 13, 2026
+"""
+
 import pygame
 from pathlib import Path
 
@@ -6,6 +15,12 @@ class Ship:
     """A class to manage the ship."""
 
     def __init__(self, ai_game):
+        """Load the ship image and set its starting position.
+
+        Args:
+            ai_game: The AlienInvasion game object, used to access the
+                screen and settings.
+        """
         self.screen = ai_game.screen
         self.settings = ai_game.settings
         self.screen_rect = ai_game.screen.get_rect()
