@@ -1,3 +1,12 @@
+"""
+Program Name: Space Cat vs. Space Mice
+Author: Istar Hagi
+Purpose: Defines the Bullet class, which manages the yarn lasers fired from
+    the ship, including their image, movement, and drawing.
+Starter Code Links: https://github.com/istarh03/alien_Invasion_starter
+Date Updated: December 13, 2026
+"""
+
 import pygame
 from pygame.sprite import Sprite
 
@@ -6,6 +15,12 @@ class Bullet(Sprite):
     """A class to manage lasers fired from the ship."""
 
     def __init__(self, ai_game):
+        """Create a laser at the ship's current position.
+
+        Args:
+            ai_game: The AlienInvasion game object, used to access the
+                screen, settings, and ship.
+        """
         super().__init__()
         self.screen = ai_game.screen
         self.settings = ai_game.settings

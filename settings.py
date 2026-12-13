@@ -1,3 +1,12 @@
+"""
+Program Name: Space Cat vs. Space Mice
+Author: Istar Hagi
+Purpose: Stores all game settings, including screen size, speeds, and the
+    pathlib paths to every image and sound asset.
+Starter Code Links: https://github.com/istarh03/alien_Invasion_starter
+Date Updated: December 13, 2026
+"""
+
 from pathlib import Path
 
 ASSETS = Path(__file__).parent / "Assets"
@@ -5,7 +14,9 @@ ASSETS = Path(__file__).parent / "Assets"
 
 class Settings:
     """A class to store all settings for Alien Invasion."""
+
     def __init__(self):
+        """Initialize the game's settings and asset paths."""
         # Screen settings
         self.screen_width = 1000
         self.screen_height = 700
