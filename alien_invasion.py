@@ -24,22 +24,24 @@ class AlienInvasion:
             self.bg, (self.settings.screen_width, self.settings.screen_height))
 
         self.laser_sound = pygame.mixer.Sound(self.settings.laser_sound)
-        self.laser_sound.set_volume(0.5) 
-        
-        self.play_button = Button(self, "Play")
-        self.impact_sound = pygame.mixer.Sound(self.settings.impact_sound)
-        self.impact_sound.set_volume(0.5)
+        self.laser_sound.set_volume(0.5)
+
+        # M2: re-enable
+        # self.play_button = Button(self, "Play")
+        # self.impact_sound = pygame.mixer.Sound(self.settings.impact_sound)
+        # self.impact_sound.set_volume(0.5)
 
         self.clock = pygame.time.Clock()
         self.running = True
         self.stats = GameStats(self)
         self.ship = Ship(self)
         self.bullets = pygame.sprite.Group()
-        self.aliens = pygame.sprite.Group()
+        # M2: re-enable
+        # self.aliens = pygame.sprite.Group()
         # self._create_fleet()
 
-        # Make the Play button.
-        self.play_button = Button(self, "Play")
+        # Make the Play button. (Final submission: re-enable)
+        # self.play_button = Button(self, "Play")
         self.stats.game_active = True
 
     def run_game(self):
@@ -141,7 +143,7 @@ class AlienInvasion:
         for bullet in self.bullets.copy():
             if bullet.rect.bottom <= 0:
                 self.bullets.remove(bullet)
-        self._check_bullet_alien_collisions()
+        # self._check_bullet_alien_collisions()  # M2: re-enable
 
     def _check_bullet_alien_collisions(self):
         """Remove any lasers and aliens that have collided."""
@@ -151,30 +153,26 @@ class AlienInvasion:
             self.impact_sound.play()
 
         # If the whole fleet is destroyed, start a new one.
-       # if not self.aliens:
-#     self.bullets.empty()
-#     self._create_fleet()
+        # if not self.aliens:
+        #     self.bullets.empty()
+        #     self._create_fleet()
 
     def _update_screen(self):
         self.screen.blit(self.bg, (0, 0))
         self.ship.draw()
         for bullet in self.bullets.sprites():
             bullet.draw()
-        for alien in self.aliens.sprites():
-            alien.draw()
 
-        # Draw the Play button if the game is inactive.
-        if not self.stats.game_active:
-            self.play_button.draw_button()
+        # M2: re-enable
+        # for alien in self.aliens.sprites():
+        #     alien.draw()
+
+        # Draw the Play button if the game is inactive. (Final: re-enable)
+        # if not self.stats.game_active:
+        #     self.play_button.draw_button()
 
         pygame.display.flip()
-    
-    def _check_play_button(self, mouse_pos):
-        """Start a new game when the player clicks Play."""
-        if self.play_button.rect.collidepoint(mouse_pos):
-            self.stats.game_active = True
 
-      
     def _check_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -185,9 +183,10 @@ class AlienInvasion:
                 self._check_keydown_events(event)
             elif event.type == pygame.KEYUP:
                 self._check_keyup_events(event)
-            elif event.type == pygame.MOUSEBUTTONDOWN:
-                mouse_pos = pygame.mouse.get_pos()
-                self._check_play_button(mouse_pos)
+            # Final submission: re-enable
+            # elif event.type == pygame.MOUSEBUTTONDOWN:
+            #     mouse_pos = pygame.mouse.get_pos()
+            #     self._check_play_button(mouse_pos)
 
     def _check_play_button(self, mouse_pos):
         """Start a new game when the player clicks Play."""
