@@ -1,3 +1,12 @@
+"""
+Program Name: Space Cat vs. Space Mice
+Author: Istar Hagi
+Purpose: Main game file. Creates the window, loads assets, handles input
+    events, and runs the main game loop.
+Starter Code Links: https://github.com/istarh03/alien_Invasion_starter
+Date Updated: December 13, 2026
+"""
+
 import sys
 import pygame
 from settings import Settings
@@ -12,6 +21,7 @@ class AlienInvasion:
     """Overall class to manage game assets and behavior."""
 
     def __init__(self):
+        """Initialize pygame, the window, assets, sounds, and game objects."""
         pygame.init()
         pygame.mixer.init()
         self.settings = Settings()
@@ -45,6 +55,7 @@ class AlienInvasion:
         self.stats.game_active = True
 
     def run_game(self):
+        """Run the main game loop until the player quits."""
         while self.running:
             self._check_events()
             if self.stats.game_active:
@@ -139,6 +150,7 @@ class AlienInvasion:
             pygame.mouse.set_visible(True)
 
     def _update_bullets(self):
+        """Move the lasers and remove any that have left the screen."""
         self.bullets.update()
         for bullet in self.bullets.copy():
             if bullet.rect.bottom <= 0:
@@ -158,6 +170,7 @@ class AlienInvasion:
         #     self._create_fleet()
 
     def _update_screen(self):
+        """Redraw the background, ship, and lasers, then flip the display."""
         self.screen.blit(self.bg, (0, 0))
         self.ship.draw()
         for bullet in self.bullets.sprites():
@@ -174,6 +187,7 @@ class AlienInvasion:
         pygame.display.flip()
 
     def _check_events(self):
+        """Respond to key presses, key releases, and window close events."""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
@@ -195,6 +209,7 @@ class AlienInvasion:
             self._start_game()
 
     def _check_keydown_events(self, event):
+        """Respond to key presses: move, fire, or quit."""
         if event.key == pygame.K_RIGHT:
             self.ship.moving_right = True
         elif event.key == pygame.K_LEFT:
@@ -207,6 +222,7 @@ class AlienInvasion:
             sys.exit()
 
     def _check_keyup_events(self, event):
+        """Respond to key releases by stopping ship movement."""
         if event.key == pygame.K_RIGHT:
             self.ship.moving_right = False
         elif event.key == pygame.K_LEFT:
