@@ -18,7 +18,7 @@ class Settings:
 
         # Laser settings
         self.laser_image = ASSETS / "images" / "yarn_laser.png"
-        self.laser_sound = 'Assets/sound/laser.mp3'
+        self.laser_sound = 'Assets/sound/cat_laser.wav'
         self.impact_sound = 'Assets/sound/impactSound.mp3'
         self.bullet_speed = 7
         self.bullet_width = 30
