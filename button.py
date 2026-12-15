@@ -1,3 +1,12 @@
+"""
+Program Name: Space Cat vs. Space Mice
+Author: Istar Hagi
+Purpose: Defines the Button class, which builds and draws a clickable
+    button (such as Play) centered on the screen.
+Starter Code Links: https://github.com/istarh03/alien_Invasion_starter
+Date Updated: December 13, 2026
+"""
+
 import pygame
 
 
@@ -5,6 +14,12 @@ class Button:
     """A class to build a button for the game."""
 
     def __init__(self, ai_game, msg):
+        """Initialize the button's attributes.
+
+        Args:
+            ai_game: The AlienInvasion game object, used to access the screen.
+            msg: The text to display on the button.
+        """
         self.screen = ai_game.screen
         self.screen_rect = self.screen.get_rect()
 

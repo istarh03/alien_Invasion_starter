@@ -1,3 +1,12 @@
+"""
+Program Name: Space Cat vs. Space Mice
+Author: Istar Hagi
+Purpose: Defines the Alien class, which represents a single enemy and
+    manages its image, sideways movement, edge detection, and drawing.
+Starter Code Links: https://github.com/istarh03/alien_Invasion_starter
+Date Updated: December 13, 2026
+"""
+
 import pygame
 from pygame.sprite import Sprite
 
@@ -6,6 +15,12 @@ class Alien(Sprite):
     """A class to represent a single alien in the fleet."""
 
     def __init__(self, ai_game):
+        """Create an alien and set its starting position.
+
+        Args:
+            ai_game: The AlienInvasion game object, used to access the
+                screen and settings.
+        """
         super().__init__()
         self.screen = ai_game.screen
         self.settings = ai_game.settings
