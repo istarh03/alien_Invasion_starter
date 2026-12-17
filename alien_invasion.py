@@ -2,9 +2,10 @@
 Program Name: Space Cat vs. Space Mice
 Author: Istar Hagi
 Purpose: Main game file. Creates the window, loads assets, handles input
-    events, and runs the main game loop.
+    events, runs the main game loop, and coordinates the ship, lasers, and
+    the wedge-shaped mouse fleet.
 Starter Code Links: https://github.com/istarh03/alien_Invasion_starter
-Date Updated: December 13, 2026
+Date Updated: December 16, 2026
 """
 
 import sys
@@ -14,7 +15,7 @@ from game_stats import GameStats
 from button import Button
 from ship import Ship
 from bullet import Bullet
-from alien import Alien
+from alien_fleet import AlienFleet
 
 
 class AlienInvasion:
@@ -35,22 +36,17 @@ class AlienInvasion:
 
         self.laser_sound = pygame.mixer.Sound(self.settings.laser_sound)
         self.laser_sound.set_volume(0.5)
-
-        # M2: re-enable
-        # self.play_button = Button(self, "Play")
-        # self.impact_sound = pygame.mixer.Sound(self.settings.impact_sound)
-        # self.impact_sound.set_volume(0.5)
+        self.impact_sound = pygame.mixer.Sound(self.settings.impact_sound)
+        self.impact_sound.set_volume(0.5)
 
         self.clock = pygame.time.Clock()
         self.running = True
         self.stats = GameStats(self)
         self.ship = Ship(self)
         self.bullets = pygame.sprite.Group()
-        # M2: re-enable
-        # self.aliens = pygame.sprite.Group()
-        # self._create_fleet()
+        self.fleet = AlienFleet(self)
 
-        # Make the Play button. (Final submission: re-enable)
+        # Final submission: re-enable the Play button.
         # self.play_button = Button(self, "Play")
         self.stats.game_active = True
 
@@ -61,126 +57,67 @@ class AlienInvasion:
             if self.stats.game_active:
                 self.ship.update()
                 self._update_bullets()
-                # self._update_aliens()  # M2: re-enable
+                self._update_aliens()
             self._update_screen()
             self.clock.tick(self.settings.FPS)
 
-    def _start_game(self):
-        """Start a fresh game."""
+    def _reset_game(self):
+        """Restart the round: reset stats, lasers, ship, and the fleet."""
         self.stats.reset_stats()
-        self.stats.game_active = True
-
         self.bullets.empty()
-        self.aliens.empty()
-        self._create_fleet()
+        self.fleet.create_fleet()
         self.ship.center_ship()
         self.settings.fleet_direction = 1
 
-        # Hide the mouse cursor while playing.
-        pygame.mouse.set_visible(False)
-
-    def _create_fleet(self):
-        """Create a fleet of aliens in rows."""
-        alien = Alien(self)
-        alien_width, alien_height = alien.rect.size
-
-        current_x, current_y = alien_width, alien_height
-        while current_y < (self.settings.screen_height - 5 * alien_height):
-            while current_x < (self.settings.screen_width - 2 * alien_width):
-                self._create_alien(current_x, current_y)
-                current_x += 2 * alien_width
-
-            # Finished a row; reset x and move down to the next row.
-            current_x = alien_width
-            current_y += 2 * alien_height
-
-    def _create_alien(self, x_position, y_position):
-        """Create one alien at a given position and add it to the fleet."""
-        new_alien = Alien(self)
-        new_alien.x = x_position
-        new_alien.rect.x = x_position
-        new_alien.rect.y = y_position
-        self.aliens.add(new_alien)
-
     def _update_aliens(self):
-        """Check the fleet edges, then move every alien."""
-        self._check_fleet_edges()
-        self.aliens.update()
-
-        # Look for aliens hitting the ship.
-        if pygame.sprite.spritecollideany(self.ship, self.aliens):
+        """Move the fleet and respond to it hitting the ship or the bottom."""
+        self.fleet.update()
+        if (self.fleet.check_ship_collision(self.ship)
+                or self.fleet.check_bottom()):
             self._ship_hit()
 
-        # Look for aliens reaching the bottom of the screen.
-        self._check_aliens_bottom()
-
-    def _check_fleet_edges(self):
-        """Respond if any alien has reached an edge."""
-        for alien in self.aliens.sprites():
-            if alien.check_edges():
-                self._change_fleet_direction()
-                break
-
-    def _change_fleet_direction(self):
-        """Drop the whole fleet and change its direction."""
-        for alien in self.aliens.sprites():
-            alien.rect.y += self.settings.fleet_drop_speed
-        self.settings.fleet_direction *= -1
-
-    def _check_aliens_bottom(self):
-        """Treat an alien reaching the bottom like the ship being hit."""
-        for alien in self.aliens.sprites():
-            if alien.rect.bottom >= self.settings.screen_height:
-                self._ship_hit()
-                break
-
     def _ship_hit(self):
-        """Respond to the ship being hit by an alien."""
+        """Respond to the ship being hit by a mouse."""
         self.stats.ships_left -= 1
 
         if self.stats.ships_left > 0:
             self.bullets.empty()
-            self.aliens.empty()
-            self._create_fleet()
+            self.fleet.create_fleet()
             self.ship.center_ship()
             self.settings.fleet_direction = 1
             pygame.time.wait(500)
         else:
-            self.stats.game_active = False
-            pygame.mouse.set_visible(True)
+            # No Play button yet (final submission), so restart the round.
+            self._reset_game()
 
     def _update_bullets(self):
-        """Move the lasers and remove any that have left the screen."""
+        """Move the lasers, remove off-screen ones, and check for hits."""
         self.bullets.update()
         for bullet in self.bullets.copy():
             if bullet.rect.bottom <= 0:
                 self.bullets.remove(bullet)
-        # self._check_bullet_alien_collisions()  # M2: re-enable
+        self._check_bullet_alien_collisions()
 
     def _check_bullet_alien_collisions(self):
-        """Remove any lasers and aliens that have collided."""
-        collisions = pygame.sprite.groupcollide(
-            self.bullets, self.aliens, True, True)
-        if collisions:
+        """Remove hit lasers and mice, play the pop sound, and spawn waves."""
+        if self.fleet.check_bullet_collisions(self.bullets):
             self.impact_sound.play()
 
-        # If the whole fleet is destroyed, start a new one.
-        # if not self.aliens:
-        #     self.bullets.empty()
-        #     self._create_fleet()
+        # If the whole fleet is destroyed, start a new wedge.
+        if self.fleet.is_empty():
+            self.bullets.empty()
+            self.fleet.create_fleet()
+            self.settings.fleet_direction = 1
 
     def _update_screen(self):
-        """Redraw the background, ship, and lasers, then flip the display."""
+        """Redraw the background, ship, lasers, and fleet, then flip."""
         self.screen.blit(self.bg, (0, 0))
         self.ship.draw()
         for bullet in self.bullets.sprites():
             bullet.draw()
+        self.fleet.draw()
 
-        # M2: re-enable
-        # for alien in self.aliens.sprites():
-        #     alien.draw()
-
-        # Draw the Play button if the game is inactive. (Final: re-enable)
+        # Final submission: draw the Play button when the game is inactive.
         # if not self.stats.game_active:
         #     self.play_button.draw_button()
 
@@ -197,16 +134,18 @@ class AlienInvasion:
                 self._check_keydown_events(event)
             elif event.type == pygame.KEYUP:
                 self._check_keyup_events(event)
-            # Final submission: re-enable
+            # Final submission: re-enable the Play button click.
             # elif event.type == pygame.MOUSEBUTTONDOWN:
             #     mouse_pos = pygame.mouse.get_pos()
             #     self._check_play_button(mouse_pos)
 
-    def _check_play_button(self, mouse_pos):
-        """Start a new game when the player clicks Play."""
-        if (self.play_button.rect.collidepoint(mouse_pos)
-                and not self.stats.game_active):
-            self._start_game()
+    # Final submission: re-enable the Play button check.
+    # def _check_play_button(self, mouse_pos):
+    #     """Start a new game when the player clicks Play."""
+    #     if (self.play_button.rect.collidepoint(mouse_pos)
+    #             and not self.stats.game_active):
+    #         self.stats.game_active = True
+    #         self._reset_game()
 
     def _check_keydown_events(self, event):
         """Respond to key presses: move, fire, or quit."""
