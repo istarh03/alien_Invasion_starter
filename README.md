@@ -4,7 +4,7 @@
 **Developer:** Istar Hagi
 
 ## Final Presentation
-- Slide Deck: PASTE SLIDE DECK LINK
+- Slide Deck: https://docs.google.com/presentation/d/1hcdkK3fcue3Xp65Qy6KKOL7ZwRntmnVK5XBEQMGmDUg/edit?usp=sharing
 - Presentation Video (Option 2 only): PASTE UNLISTED YOUTUBE LINK
 
 ## Milestone Demos
