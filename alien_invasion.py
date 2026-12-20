@@ -46,9 +46,8 @@ class AlienInvasion:
         self.bullets = pygame.sprite.Group()
         self.fleet = AlienFleet(self)
 
-        # Final submission: re-enable the Play button.
-        # self.play_button = Button(self, "Play")
-        self.stats.game_active = True
+        self.play_button = Button(self, "Play")
+        self.stats.game_active = False
 
     def run_game(self):
         """Run the main game loop until the player quits."""
@@ -87,8 +86,7 @@ class AlienInvasion:
             self.settings.fleet_direction = 1
             pygame.time.wait(500)
         else:
-            # No Play button yet (final submission), so restart the round.
-            self._reset_game()
+            self.stats.game_active = False
 
     def _update_bullets(self):
         """Move the lasers, remove off-screen ones, and check for hits."""
@@ -117,9 +115,9 @@ class AlienInvasion:
             bullet.draw()
         self.fleet.draw()
 
-        # Final submission: draw the Play button when the game is inactive.
-        # if not self.stats.game_active:
-        #     self.play_button.draw_button()
+        # Draw the Play button when the game is inactive.
+        if not self.stats.game_active:
+            self.play_button.draw_button()
 
         pygame.display.flip()
 
@@ -134,18 +132,16 @@ class AlienInvasion:
                 self._check_keydown_events(event)
             elif event.type == pygame.KEYUP:
                 self._check_keyup_events(event)
-            # Final submission: re-enable the Play button click.
-            # elif event.type == pygame.MOUSEBUTTONDOWN:
-            #     mouse_pos = pygame.mouse.get_pos()
-            #     self._check_play_button(mouse_pos)
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                mouse_pos = pygame.mouse.get_pos()
+                self._check_play_button(mouse_pos)
 
-    # Final submission: re-enable the Play button check.
-    # def _check_play_button(self, mouse_pos):
-    #     """Start a new game when the player clicks Play."""
-    #     if (self.play_button.rect.collidepoint(mouse_pos)
-    #             and not self.stats.game_active):
-    #         self.stats.game_active = True
-    #         self._reset_game()
+    def _check_play_button(self, mouse_pos):
+        """Start a new game when the player clicks Play."""
+        if (self.play_button.rect.collidepoint(mouse_pos)
+                and not self.stats.game_active):
+            self._reset_game()
+            self.stats.game_active = True
 
     def _check_keydown_events(self, event):
         """Respond to key presses: move, fire, or quit."""
